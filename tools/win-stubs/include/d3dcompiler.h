@@ -23,4 +23,12 @@ inline HRESULT D3DCompile(LPCVOID pSrcData, SIZE_T SrcDataSize, LPCSTR pSourceNa
     return E_NOTIMPL;
 }
 
+// Compile-only signature matching the Windows SDK; never used at runtime.
+#define D3D_COMPILE_STANDARD_FILE_INCLUDE reinterpret_cast<ID3DInclude*>(1)
+inline HRESULT D3DCompileFromFile(const wchar_t*, const D3D_SHADER_MACRO*,
+                                  ID3DInclude*, LPCSTR, LPCSTR, UINT, UINT,
+                                  ID3DBlob**, ID3DBlob**) {
+    return E_NOTIMPL;
+}
+
 FS_UUID(ID3DBlob, 0x8ba5fb08, 0x5195, 0x40e2, 0xac,0x58,0x0d,0x98,0x9c,0x3a,0x01,0x02)

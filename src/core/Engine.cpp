@@ -96,7 +96,7 @@ bool Engine::Start(HWND target, const Settings& s) {
     // 4) Scaler + (optional) frame gen.
     if (!scaler_.Init(dev_, settings_, capW_, capH_, presenter_.Width(), presenter_.Height(),
                       DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_FORMAT_B8G8R8A8_UNORM)) {
-        LOGE("scaler init failed: %ls", scaler_.StatusText().c_str());
+        LOGE("scaler init failed: %s", WideToUtf8(scaler_.StatusText()).c_str());
         Stop(); return false;
     }
     if (settings_.fgMode != FgMode::Off && !EnsureFrameGen(settings_)) {
@@ -235,9 +235,9 @@ void Engine::PresentLoop(std::stop_token st) {
             HudState hud = stats.Snapshot();
             hud.algoLabel  = Settings::AlgoName(s.algo);
             hud.fgLabel    = Settings::FgModeName(s.fgMode);
-            presenter_.Present(frame, true, &hud);
+            presenter_.Present(finalTex_.Get(), true, &hud);
         } else {
-            presenter_.Present(frame, true, nullptr);
+            presenter_.Present(finalTex_.Get(), true, nullptr);
         }
 
         // --- ~1 Hz stats update ---------------------------------------------

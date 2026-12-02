@@ -124,6 +124,15 @@ if (FLOWSCALE_BUILD_TESTS)
     endif()
     enable_testing()
     add_test(NAME math_tests COMMAND fs_math_tests)
+
+    if (WIN32)
+        add_executable(fs_shader_tests tests/shader_tests.cpp)
+        target_compile_definitions(fs_shader_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+        target_link_libraries(fs_shader_tests PRIVATE d3dcompiler)
+        add_test(NAME shader_tests COMMAND fs_shader_tests
+                 "${CMAKE_CURRENT_SOURCE_DIR}/src/scaling/shaders"
+                 "${CMAKE_CURRENT_SOURCE_DIR}/src/framegen/shaders")
+    endif()
 endif()
 
 if (TARGET FlowScale)

@@ -12,21 +12,24 @@ bool CShader::Compile(ID3D11Device* dev, const std::wstring& file, const char* e
     path_ = file;
     std::error_code ec;
     mtime_ = std::filesystem::last_write_time(file, ec);
-    if (ec) { lastError_ = "cannot stat shader file"; return false; }
-
-    std::ifstream f{ std::filesystem::path(file), std::ios::binary };
-    if (!f) { lastError_ = "cannot open shader file"; return false; }
-    std::string src((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    if (ec) {
+        lastError_ = "cannot stat shader file: " + ec.message();
+        LOGE("Shader %s: %s", WideToUtf8(file).c_str(), lastError_.c_str());
+        return false;
+    }
 
     CPtr<ID3DBlob> code, errs;
-    const HRESULT hr = D3DCompile(src.data(), src.size(), WideToUtf8(file).c_str(),
-                                  /*defines*/ nullptr, /*includes*/ nullptr,
-                                  entry, "cs_5_0",
-                                  D3DCOMPILE_OPTIMIZATION_LEVEL3, 0,
-                                  code.GetAddressOf(), errs.GetAddressOf());
+    // Built-in shaders use local #include files. The standard file include
+    // handler resolves them relative to the source file, including Unicode paths.
+    const HRESULT hr = D3DCompileFromFile(file.c_str(), nullptr,
+                                          D3D_COMPILE_STANDARD_FILE_INCLUDE,
+                                          entry, "cs_5_0",
+                                          D3DCOMPILE_OPTIMIZATION_LEVEL3, 0,
+                                          code.GetAddressOf(), errs.GetAddressOf());
     if (FAILED(hr)) {
         lastError_ = errs ? static_cast<const char*>(errs->GetBufferPointer()) : "D3DCompile failed";
-        LOGE("Shader %ls: %s", file.c_str(), lastError_.c_str());
+        LOGE("Shader %s (HRESULT 0x%08lX): %s", WideToUtf8(file).c_str(),
+             static_cast<unsigned long>(hr), lastError_.c_str());
         return false;
     }
 
@@ -35,7 +38,7 @@ bool CShader::Compile(ID3D11Device* dev, const std::wstring& file, const char* e
                                            nullptr, cs.GetAddressOf()), "CreateComputeShader");
     cs_ = std::move(cs);
     lastError_.clear();
-    LOGI("Compiled shader %ls", file.c_str());
+    LOGI("Compiled shader %s", WideToUtf8(file).c_str());
     return true;
 }
 

@@ -125,10 +125,10 @@ bool WGCCapture::Start(Device& dev, HWND hwnd) {
             RecreateFramePool(dev, contentSize);
 
         session_.StartCapture();
-        LOGI("WGC capturing %ls (%ux%u)", item_.DisplayName().c_str(), width_, height_);
+        LOGI("WGC capturing %s (%ux%u)", WideToUtf8(std::wstring(item_.DisplayName().c_str())).c_str(), width_, height_);
         return true;
     } catch (const winrt::hresult_error& e) {
-        LOGE("WGC start failed: %ls", e.message().c_str());
+        LOGE("WGC start failed: %s", WideToUtf8(std::wstring(e.message().c_str())).c_str());
         return false;
     }
 }
